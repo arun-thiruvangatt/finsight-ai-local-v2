@@ -62,7 +62,7 @@ def test_rules_assistant_answers_from_database(client, auth, account):
 def test_llm_tool_selection_and_explanation(client, auth, account, use_provider):
     _seed_food(client, auth, account)
     fake = use_provider([
-        LLMResponse(None, [ToolCall("c1", "get_category_expenses", {"category": "Food", "month": LAST})]),
+        LLMResponse(None, [ToolCall("c1", "get_category_expenses", {"category": "Food", "month": "last month"})]),
         LLMResponse("You spent ₹7,840 on Food last month."),
     ])
     out = ask(client, auth, "food spending last month?")

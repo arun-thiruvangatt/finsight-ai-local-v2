@@ -8,10 +8,23 @@ from sqlmodel import Session
 
 from app.ai.schemas import ToolSpec
 from app.core.exceptions import ToolArgumentError
-from app.utils.dates import month_bounds, month_str
+from app.utils.dates import month_bounds, month_str, parse_month_mentions
 from app.utils.serialization import to_jsonable
 
 MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
+
+
+def normalize_month_arguments(raw_args: dict | None, today: date | None = None) -> dict | None:
+    if not raw_args:
+        return raw_args
+    normalized = dict(raw_args)
+    for field in ("month", "previous_month", "current_month"):
+        value = normalized.get(field)
+        if isinstance(value, str):
+            months = parse_month_mentions(value, today or date.today())
+            if len(months) == 1:
+                normalized[field] = months[0]
+    return normalized
 
 
 class ToolArgs(BaseModel):
@@ -36,7 +49,7 @@ class Tool:
     def run(self, session: Session, user_id: int, raw_args: dict | None) -> Any:
         """user_id comes from the authenticated request context, never from model output."""
         try:
-            args = self.args_model.model_validate(raw_args or {})
+            args = self.args_model.model_validate(normalize_month_arguments(raw_args) or {})
         except ValidationError as exc:
             msgs = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors())
             raise ToolArgumentError(f"Invalid arguments for {self.name}: {msgs}") from exc

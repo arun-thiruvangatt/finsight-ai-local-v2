@@ -7,6 +7,7 @@ from app.ai.embeddings import HashingEmbedder
 from app.ai.orchestrator import find_unsupported_numbers
 from app.ai.tools import REGISTRY, all_specs
 from app.core.exceptions import ToolArgumentError
+from app.utils.dates import month_str, previous_month
 
 TODAY = date(2026, 10, 9)
 CATS = ["Food", "Transport", "Shopping", "Groceries"]
@@ -31,6 +32,18 @@ def test_tool_rejects_invalid_arguments_before_touching_db(args):
 def test_tool_rejects_bad_month():
     with pytest.raises(ToolArgumentError):
         REGISTRY["get_monthly_summary"].run(None, 1, {"month": "2026-13"})
+
+
+def test_tool_month_arguments_normalize_natural_language(monkeypatch):
+    tool = REGISTRY["get_monthly_summary"]
+
+    def return_month(session, user_id, args):
+        assert session is None and user_id == 1
+        return args.month
+
+    monkeypatch.setattr(tool, "handler", return_month)
+    assert tool.run(None, 1, {"month": "last month"}) == previous_month(month_str(date.today()))
+    assert tool.run(None, 1, {"month": "this month"}) == month_str(date.today())
 
 
 @pytest.mark.parametrize("question,tool,args", [

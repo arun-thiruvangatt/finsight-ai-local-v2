@@ -14,7 +14,9 @@ export default function Assistant() {
   const [busy, setBusy] = useState(false);
   const [conv, setConv] = useState<number | null>(null);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs]);
 
   const send = async (text: string) => {
     if (!text.trim() || busy) return;
