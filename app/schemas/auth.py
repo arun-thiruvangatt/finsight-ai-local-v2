@@ -6,8 +6,15 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     full_name: str = Field(min_length=1, max_length=200)
 
-    model_config = {"json_schema_extra": {"example": {
-        "email": "demo@finsight.dev", "password": "S3cure-pass!", "full_name": "Demo User"}}}
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "email": "demo@finsight.dev",
+                "password": "S3cure-pass!",
+                "full_name": "Demo User",
+            }
+        }
+    }
 
 
 class LoginRequest(BaseModel):

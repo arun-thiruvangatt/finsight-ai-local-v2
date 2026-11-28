@@ -38,10 +38,15 @@ def _encode(payload: dict) -> str:
 def create_access_token(user_id: int, role: str) -> str:
     s = get_settings()
     now = datetime.now(UTC)
-    return _encode({
-        "sub": str(user_id), "role": role, "type": "access",
-        "iat": now, "exp": now + timedelta(minutes=s.ACCESS_TOKEN_EXPIRE_MINUTES),
-    })
+    return _encode(
+        {
+            "sub": str(user_id),
+            "role": role,
+            "type": "access",
+            "iat": now,
+            "exp": now + timedelta(minutes=s.ACCESS_TOKEN_EXPIRE_MINUTES),
+        }
+    )
 
 
 def create_refresh_token(user_id: int) -> tuple[str, str, datetime]:
@@ -50,7 +55,13 @@ def create_refresh_token(user_id: int) -> tuple[str, str, datetime]:
     now = datetime.now(UTC)
     jti = uuid.uuid4().hex
     exp = now + timedelta(days=s.REFRESH_TOKEN_EXPIRE_DAYS)
-    return _encode({"sub": str(user_id), "type": "refresh", "jti": jti, "iat": now, "exp": exp}), jti, exp
+    return (
+        _encode(
+            {"sub": str(user_id), "type": "refresh", "jti": jti, "iat": now, "exp": exp}
+        ),
+        jti,
+        exp,
+    )
 
 
 def decode_token(token: str, expected_type: str) -> dict:
