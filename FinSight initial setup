@@ -1,0 +1,22 @@
+FinSight AI is ready in: /home/arun/factory/finsight-ai-v3-local/finsight-ai-local
+
+  cd finsight-ai-local
+  source .venv/bin/activate
+  sudo systemctl start postgresql redis        # if not already running
+  scripts/init_db.sh                           # first time: role, DBs, pgvector
+  alembic upgrade head
+  python -m scripts.seed                       # demo@finsight.dev / Demo@12345
+
+  # everything in the background (API, Celery worker + beat, Nginx):
+  (cd frontend && npm run build)
+  scripts/dev.sh start                         # UI via Nginx: http://localhost:8080
+  scripts/dev.sh status | logs worker | stop
+
+  # or by hand:
+  uvicorn app.main:app --reload                # API + docs: http://localhost:8000/docs
+  celery -A app.workers.celery_app worker --loglevel=info
+  celery -A app.workers.celery_app beat --loglevel=info
+  (cd frontend && npm run dev)                 # UI: http://localhost:5173
+
+  pytest                                       # tests
+  Optional AI: set LLM_PROVIDER / LLM_API_KEY / LLM_MODEL in .env (works without them).
